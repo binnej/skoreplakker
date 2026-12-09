@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Punten invoeren – installatie</title>
+<style>body{font:16px/1.5 Arial,sans-serif;max-width:720px;margin:30px auto;padding:0 16px;color:#222}
+a.bm{display:inline-block;padding:10px 16px;background:#1a73e8;color:#fff;border-radius:6px;text-decoration:none;font-weight:bold}
+textarea{width:100%;height:120px;font:11px monospace}code{background:#eee;padding:1px 4px}</style></head><body>
+<h1>Punten invoeren in Smartschool</h1>
+<h3>Eenmalig installeren</h3>
+<p>Sleep deze knop naar je bladwijzerbalk:</p>
+<p><a class="bm" href="javascript:(function()%7B%0Avar%20OLD%3Ddocument.getElementById(&#x27;punten-tool&#x27;)%3B%0Aif(OLD)%7BOLD.remove()%3Breturn%3B%7D%0Avar%20frame%3Ddocument.getElementById(&#x27;skore_gb_frame&#x27;)%3B%0Afunction%20gdoc()%7B%0A%20%20try%7B%0A%20%20%20%20if(frame%26%26frame.contentDocument%26%26frame.contentDocument.querySelector(&#x27;.pupil_space&#x27;))return%20frame.contentDocument%3B%0A%20%20%7Dcatch(e)%7B%7D%0A%20%20if(document.querySelector(&#x27;.pupil_space&#x27;))return%20document%3B%0A%20%20return%20null%3B%0A%7D%0Afunction%20sleep(ms)%7Breturn%20new%20Promise(function(r)%7BsetTimeout(r%2Cms)%3B%7D)%3B%7D%0Afunction%20norm(s)%7B%0A%20%20return%20String(s).normalize(&#x27;NFD&#x27;).replace(%2F%5B%5Cu0300-%5Cu036f%5D%2Fg%2C&#x27;&#x27;).toLowerCase().replace(%2F%5B%5Ea-z0-9%5D%2B%2Fg%2C&#x27;%20&#x27;).trim().split(&#x27;%20&#x27;).filter(Boolean).sort()%3B%0A%7D%0Afunction%20getPupils(d)%7B%0A%20%20var%20out%3D%5B%5D%2Cseen%3D%7B%7D%3B%0A%20%20d.querySelectorAll(&#x27;.pupil_space%20.cell%5Brow%5E%3D%22pupil_%22%5D&#x27;).forEach(function(c)%7B%0A%20%20%20%20var%20r%3Dc.getAttribute(&#x27;row&#x27;)%3B%0A%20%20%20%20if(seen%5Br%5D)return%3B%0A%20%20%20%20seen%5Br%5D%3D1%3B%0A%20%20%20%20var%20sp%3Dc.querySelector(&#x27;span%5Balternate%5D&#x27;)%7C%7Cc.querySelector(&#x27;span&#x27;)%3B%0A%20%20%20%20var%20t%3D(sp%3Fsp.textContent%3Ac.textContent).replace(%2F%5E%5Cs*%5Cd%2B%5C.%5Cs*%2F%2C&#x27;&#x27;).trim()%3B%0A%20%20%20%20out.push(%7Brow%3Ar%2Clabel%3At%2Ctokens%3Anorm(t)%7D)%3B%0A%20%20%7D)%3B%0A%20%20return%20out%3B%0A%7D%0Afunction%20getCols(d)%7B%0A%20%20var%20res%3D%5B%5D%2Cseen%3D%7B%7D%3B%0A%20%20d.querySelectorAll(&#x27;.maxtable_container%20.cell%5Bcol%5D&#x27;).forEach(function(c)%7B%0A%20%20%20%20var%20id%3Dc.getAttribute(&#x27;col&#x27;)%3B%0A%20%20%20%20if(!id%7C%7Cid%3D%3D%3D&#x27;0&#x27;%7C%7Cseen%5Bid%5D)return%3B%0A%20%20%20%20seen%5Bid%5D%3D1%3B%0A%20%20%20%20var%20l%3Dc.querySelector(&#x27;.gradebook_colid&#x27;)%3B%0A%20%20%20%20var%20m%3Dc.querySelector(&#x27;.gradebook_max%20input&#x27;)%3B%0A%20%20%20%20var%20mx%3Dm%3FparseFloat(String(m.value).replace(&#x27;%2C&#x27;%2C&#x27;.&#x27;))%3ANaN%3B%0A%20%20%20%20res.push(%7Bid%3Aid%2Cmax%3Amx%2Clabel%3A&#x27;Kolom%20&#x27;%2B(l%3Fl.textContent.trim()%3A&#x27;%3F&#x27;)%2B(m%26%26m.value%3F&#x27;%20(max%20&#x27;%2Bm.value%2B&#x27;)&#x27;%3A&#x27;&#x27;)%7D)%3B%0A%20%20%7D)%3B%0A%20%20return%20res%3B%0A%7D%0Afunction%20match(pupils%2Cname)%7B%0A%20%20var%20t%3Dnorm(name)%3B%0A%20%20if(!t.length)return%20%7Bstatus%3A&#x27;leeg&#x27;%7D%3B%0A%20%20var%20key%3Dt.join(&#x27;%20&#x27;)%3B%0A%20%20var%20ex%3Dpupils.filter(function(p)%7Breturn%20p.tokens.join(&#x27;%20&#x27;)%3D%3D%3Dkey%3B%7D)%3B%0A%20%20if(ex.length%3D%3D%3D1)return%20%7Bstatus%3A&#x27;ok&#x27;%2Cp%3Aex%5B0%5D%7D%3B%0A%20%20if(ex.length%3E1)return%20%7Bstatus%3A&#x27;dubbel&#x27;%2Clist%3Aex%7D%3B%0A%20%20var%20sub%3Dpupils.filter(function(p)%7B%0A%20%20%20%20var%20a%3Dp.tokens%2Cb%3Dt%3B%0A%20%20%20%20var%20small%3Da.length%3C%3Db.length%3Fa%3Ab%2Cbig%3Da.length%3C%3Db.length%3Fb%3Aa%3B%0A%20%20%20%20return%20small.length%3E%3D2%26%26small.every(function(x)%7Breturn%20big.indexOf(x)%3E%3D0%3B%7D)%3B%0A%20%20%7D)%3B%0A%20%20if(sub.length%3D%3D%3D1)return%20%7Bstatus%3A&#x27;ok&#x27;%2Cp%3Asub%5B0%5D%2Cfuzzy%3Atrue%7D%3B%0A%20%20if(sub.length%3E1)return%20%7Bstatus%3A&#x27;dubbel&#x27;%2Clist%3Asub%7D%3B%0A%20%20return%20%7Bstatus%3A&#x27;niet&#x27;%7D%3B%0A%7D%0Afunction%20parse(text)%7B%0A%20%20var%20rows%3D%5B%5D%3B%0A%20%20text.split(%2F%5Cr%3F%5Cn%2F).forEach(function(line%2Ci)%7B%0A%20%20%20%20if(!line.trim())return%3B%0A%20%20%20%20var%20parts%3Dline.split(&#x27;%5Ct&#x27;)%3B%0A%20%20%20%20if(parts.length%3C2)parts%3Dline.split(&#x27;%3B&#x27;)%3B%0A%20%20%20%20if(parts.length%3C2)%7B%0A%20%20%20%20%20%20var%20m%3Dline.trim().match(%2F%5E(.*%5CS)%5Cs%2B(%5CS%2B)%24%2F)%3B%0A%20%20%20%20%20%20parts%3Dm%3F%5Bm%5B1%5D%2Cm%5B2%5D%5D%3A%5Bline%2C&#x27;&#x27;%5D%3B%0A%20%20%20%20%7D%0A%20%20%20%20var%20name%3Dparts%5B0%5D.replace(%2F%5E%22%7C%22%24%2Fg%2C&#x27;&#x27;).trim()%3B%0A%20%20%20%20var%20score%3D(parts%5B1%5D%7C%7C&#x27;&#x27;).replace(%2F%5E%22%7C%22%24%2Fg%2C&#x27;&#x27;).trim()%3B%0A%20%20%20%20if(rows.length%3D%3D%3D0%26%26%2F%5E(naam%7Cleerling%7Cstudent%7Cname)%5Cb%2Fi.test(name)%26%26!%2F%5E-%3F%5Cd%2B(%5B.%2C%5D%5Cd%2B)%3F%24%2F.test(score))return%3B%0A%20%20%20%20rows.push(%7Bname%3Aname%2Cscore%3Ascore%7D)%3B%0A%20%20%7D)%3B%0A%20%20return%20rows%3B%0A%7D%0Afunction%20isNum(s)%7Breturn%20%2F%5E-%3F%5Cd%2B(%5B.%2C%5D%5Cd%2B)%3F%24%2F.test(s)%3B%7D%0Afunction%20toNum(s)%7Breturn%20parseFloat(String(s).replace(&#x27;%2C&#x27;%2C&#x27;.&#x27;))%3B%7D%0Afunction%20getCell(d%2Ccol%2Crow)%7B%0A%20%20return%20d.querySelector(&#x27;.divtable%20.cell%5Bcol%3D%22&#x27;%2Bcol%2B&#x27;%22%5D%5Brow%3D%22&#x27;%2Brow%2B&#x27;%22%5D&#x27;)%3B%0A%7D%0Afunction%20readCell(cell)%7B%0A%20%20if(!cell)return%20null%3B%0A%20%20var%20g%3Dcell.querySelector(&#x27;.gbc&#x27;)%3B%0A%20%20if(!g)return%20&#x27;&#x27;%3B%0A%20%20var%20raw%3Dg.getAttribute(&#x27;raw&#x27;)%3B%0A%20%20return%20(raw!%3D%3Dnull%26%26raw!%3D%3Dundefined)%3Fraw%3Ag.textContent.trim()%3B%0A%7D%0Afunction%20same(a%2Cb)%7B%0A%20%20if(a%3D%3D%3Dnull%7C%7Cb%3D%3D%3Dnull)return%20false%3B%0A%20%20a%3DString(a).trim()%3Bb%3DString(b).trim()%3B%0A%20%20if(isNum(a)%26%26isNum(b))return%20toNum(a)%3D%3D%3DtoNum(b)%3B%0A%20%20return%20a.toLowerCase()%3D%3D%3Db.toLowerCase()%3B%0A%7D%0Afunction%20kev(win%2Cel%2Ctype%2Ck%2Ccode)%7B%0A%20%20var%20e%3Dnew%20win.KeyboardEvent(type%2C%7Bkey%3Ak%2Ccode%3Ak%3D%3D%3D&#x27;Enter&#x27;%3F&#x27;Enter&#x27;%3A&#x27;&#x27;%2Cbubbles%3Atrue%2Ccancelable%3Atrue%7D)%3B%0A%20%20%5B&#x27;keyCode&#x27;%2C&#x27;which&#x27;%2C&#x27;charCode&#x27;%5D.forEach(function(p)%7B%0A%20%20%20%20try%7BObject.defineProperty(e%2Cp%2C%7Bget%3Afunction()%7Breturn%20code%3B%7D%7D)%3B%7Dcatch(x)%7B%7D%0A%20%20%7D)%3B%0A%20%20el.dispatchEvent(e)%3B%0A%7D%0Afunction%20findEditor(d%2Ccell)%7B%0A%20%20var%20i%3Dcell%3Fcell.querySelector(&#x27;input%5Btype%3Dtext%5D%3Anot(%5Breadonly%5D)%2Cinput%3Anot(%5Btype%5D)%3Anot(%5Breadonly%5D)%2Ctextarea%3Anot(%5Breadonly%5D)&#x27;)%3Anull%3B%0A%20%20if(i)return%20i%3B%0A%20%20var%20a%3Dd.activeElement%3B%0A%20%20if(a%26%26(a.tagName%3D%3D%3D&#x27;INPUT&#x27;%7C%7Ca.tagName%3D%3D%3D&#x27;TEXTAREA&#x27;)%26%26!a.readOnly%26%26!a.closest(&#x27;.maxtable_container&#x27;))return%20a%3B%0A%20%20var%20all%3Dd.querySelectorAll(&#x27;.gb_grids%20input%5Btype%3Dtext%5D%3Anot(%5Breadonly%5D)%2C.gb_grids%20textarea%3Anot(%5Breadonly%5D)&#x27;)%3B%0A%20%20for(var%20k%3D0%3Bk%3Call.length%3Bk%2B%2B)%7Bif(!all%5Bk%5D.closest(&#x27;.maxtable_container&#x27;))return%20all%5Bk%5D%3B%7D%0A%20%20return%20null%3B%0A%7D%0Aasync%20function%20enter(d%2Ccol%2Crow%2Cval)%7B%0A%20%20var%20win%3Dd.defaultView%3B%0A%20%20var%20cell%3DgetCell(d%2Ccol%2Crow)%3B%0A%20%20if(!cell)return%20%7Bok%3Afalse%2Cwhy%3A&#x27;cel%20niet%20gevonden&#x27;%7D%3B%0A%20%20function%20mouse(el%2Ctypes)%7B%0A%20%20%20%20var%20r%3Del.getBoundingClientRect()%3B%0A%20%20%20%20types.forEach(function(t)%7B%0A%20%20%20%20%20%20el.dispatchEvent(new%20win.MouseEvent(t%2C%7Bbubbles%3Atrue%2Ccancelable%3Atrue%2Cview%3Awin%2CclientX%3Ar.left%2Br.width%2F2%2CclientY%3Ar.top%2Br.height%2F2%2Cbutton%3A0%2Cdetail%3A(t%3D%3D%3D&#x27;dblclick&#x27;%3F2%3A1)%7D))%3B%0A%20%20%20%20%7D)%3B%0A%20%20%7D%0A%20%20mouse(cell.querySelector(&#x27;.gbc&#x27;)%7C%7Ccell%2C%5B&#x27;mousedown&#x27;%2C&#x27;mouseup&#x27;%2C&#x27;click&#x27;%5D)%3B%0A%20%20await%20sleep(150)%3B%0A%20%20var%20ed%3DfindEditor(d%2CgetCell(d%2Ccol%2Crow))%3B%0A%20%20if(!ed)%7B%0A%20%20%20%20mouse(getCell(d%2Ccol%2Crow).querySelector(&#x27;.gbc&#x27;)%7C%7CgetCell(d%2Ccol%2Crow)%2C%5B&#x27;dblclick&#x27;%5D)%3B%0A%20%20%20%20await%20sleep(200)%3B%0A%20%20%20%20ed%3DfindEditor(d%2CgetCell(d%2Ccol%2Crow))%3B%0A%20%20%7D%0A%20%20var%20target%3B%0A%20%20if(ed)%7B%0A%20%20%20%20target%3Ded%3B%0A%20%20%20%20ed.focus()%3B%0A%20%20%20%20var%20proto%3Ded.tagName%3D%3D%3D&#x27;TEXTAREA&#x27;%3Fwin.HTMLTextAreaElement.prototype%3Awin.HTMLInputElement.prototype%3B%0A%20%20%20%20var%20setter%3DObject.getOwnPropertyDescriptor(proto%2C&#x27;value&#x27;).set%3B%0A%20%20%20%20setter.call(ed%2C&#x27;&#x27;)%3B%0A%20%20%20%20setter.call(ed%2Cval)%3B%0A%20%20%20%20ed.dispatchEvent(new%20win.Event(&#x27;input&#x27;%2C%7Bbubbles%3Atrue%7D))%3B%0A%20%20%20%20var%20last%3Dval.charAt(val.length-1)%3B%0A%20%20%20%20kev(win%2Ced%2C&#x27;keyup&#x27;%2Clast%2Clast.charCodeAt(0))%3B%0A%20%20%7Delse%7B%0A%20%20%20%20target%3D(d.activeElement%26%26d.activeElement!%3D%3Dd.body)%3Fd.activeElement%3A(getCell(d%2Ccol%2Crow)%7C%7Cd.body)%3B%0A%20%20%20%20for(var%20i%3D0%3Bi%3Cval.length%3Bi%2B%2B)%7B%0A%20%20%20%20%20%20var%20ch%3Dval.charAt(i)%2Ccc%3Dch.charCodeAt(0)%3B%0A%20%20%20%20%20%20kev(win%2Ctarget%2C&#x27;keydown&#x27;%2Cch%2Ccc)%3B%0A%20%20%20%20%20%20kev(win%2Ctarget%2C&#x27;keypress&#x27;%2Cch%2Ccc)%3B%0A%20%20%20%20%20%20kev(win%2Ctarget%2C&#x27;keyup&#x27;%2Cch%2Ccc)%3B%0A%20%20%20%20%7D%0A%20%20%7D%0A%20%20await%20sleep(60)%3B%0A%20%20kev(win%2Ctarget%2C&#x27;keydown&#x27;%2C&#x27;Enter&#x27;%2C13)%3B%0A%20%20kev(win%2Ctarget%2C&#x27;keypress&#x27;%2C&#x27;Enter&#x27;%2C13)%3B%0A%20%20kev(win%2Ctarget%2C&#x27;keyup&#x27;%2C&#x27;Enter&#x27;%2C13)%3B%0A%20%20await%20sleep(300)%3B%0A%20%20var%20after%3DreadCell(getCell(d%2Ccol%2Crow))%3B%0A%20%20return%20%7Bok%3Asame(after%2Cval)%2Cafter%3Aafter%2CusedEditor%3A!!ed%7D%3B%0A%7D%0A%0Avar%20css%3D&#x27;position%3Afixed%3Btop%3A10px%3Bright%3A10px%3Bwidth%3A430px%3Bmax-height%3A92vh%3Boverflow%3Aauto%3Bz-index%3A2147483647%3Bbackground%3A%23fff%3Bcolor%3A%23222%3Bborder%3A2px%20solid%20%231a73e8%3Bborder-radius%3A8px%3Bbox-shadow%3A0%204px%2018px%20rgba(0%2C0%2C0%2C.35)%3Bfont%3A13px%2F1.4%20Arial%2Csans-serif%3Bpadding%3A12px&#x27;%3B%0Avar%20box%3Ddocument.createElement(&#x27;div&#x27;)%3B%0Abox.id%3D&#x27;punten-tool&#x27;%3B%0Abox.style.cssText%3Dcss%3B%0Adocument.body.appendChild(box)%3B%0Afunction%20el(tag%2Ctxt%2Cstyle)%7Bvar%20e%3Ddocument.createElement(tag)%3Bif(txt)e.textContent%3Dtxt%3Bif(style)e.style.cssText%3Dstyle%3Breturn%20e%3B%7D%0Avar%20head%3Del(&#x27;div&#x27;%2C&#x27;Punten%20invoeren&#x27;%2C&#x27;font-weight%3Abold%3Bfont-size%3A15px%3Bmargin-bottom%3A6px&#x27;)%3B%0Avar%20closeB%3Del(&#x27;button&#x27;%2C&#x27;%5Cu2715&#x27;%2C&#x27;float%3Aright%3Bcursor%3Apointer%3Bborder%3A0%3Bbackground%3Anone%3Bfont-size%3A16px&#x27;)%3B%0AcloseB.onclick%3Dfunction()%7Bbox.remove()%3B%7D%3B%0Ahead.insertBefore(closeB%2Chead.firstChild)%3B%0Abox.appendChild(head)%3B%0Avar%20info%3Del(&#x27;div&#x27;%2C&#x27;&#x27;%2C&#x27;margin-bottom%3A6px&#x27;)%3B%0Abox.appendChild(info)%3B%0Avar%20sel%3Del(&#x27;select&#x27;%2C&#x27;&#x27;%2C&#x27;width%3A100%25%3Bmargin-bottom%3A6px%3Bpadding%3A3px&#x27;)%3B%0Abox.appendChild(sel)%3B%0Avar%20ta%3Del(&#x27;textarea&#x27;%2C&#x27;&#x27;%2C&#x27;width%3A100%25%3Bheight%3A130px%3Bbox-sizing%3Aborder-box%3Bfont%3A12px%20monospace&#x27;)%3B%0Ata.placeholder%3D&#x27;Plak%20hier%20je%20Excel-tabel%3A%20naam%20%5Btab%5D%20punten&#x27;%3B%0Abox.appendChild(ta)%3B%0Avar%20bar%3Del(&#x27;div&#x27;%2C&#x27;&#x27;%2C&#x27;margin%3A6px%200&#x27;)%3B%0Avar%20b1%3Del(&#x27;button&#x27;%2C&#x27;1.%20Controleer%20(nog%20niets%20invullen)&#x27;%2C&#x27;padding%3A5px%208px%3Bmargin-right%3A6px%3Bcursor%3Apointer&#x27;)%3B%0Avar%20b2%3Del(&#x27;button&#x27;%2C&#x27;2.%20Voer%20punten%20in&#x27;%2C&#x27;padding%3A5px%208px%3Bcursor%3Apointer%3Bbackground%3A%231a73e8%3Bcolor%3A%23fff%3Bborder%3A0%3Bborder-radius%3A3px&#x27;)%3B%0Abar.appendChild(b1)%3Bbar.appendChild(b2)%3Bbox.appendChild(bar)%3B%0Avar%20out%3Del(&#x27;div&#x27;%2C&#x27;&#x27;%2C&#x27;white-space%3Apre-wrap%3Bfont%3A12px%20monospace%3Bborder-top%3A1px%20solid%20%23ccc%3Bpadding-top%3A6px&#x27;)%3B%0Abox.appendChild(out)%3B%0A%0Afunction%20refresh()%7B%0A%20%20var%20d%3Dgdoc()%3B%0A%20%20sel.innerHTML%3D&#x27;&#x27;%3B%0A%20%20if(!d)%7B%0A%20%20%20%20info.textContent%3D&#x27;Geen%20puntenboek%20gevonden.%20Open%20eerst%20een%20puntenboek%20(klas%20%2B%20vak)%20en%20klik%20dan%20opnieuw%20op%20de%20bladwijzer.&#x27;%3B%0A%20%20%20%20return%20null%3B%0A%20%20%7D%0A%20%20var%20cols%3DgetCols(d)%2Cpups%3DgetPupils(d)%3B%0A%20%20info.textContent%3D&#x27;Puntenboek%20gevonden%3A%20&#x27;%2Bpups.length%2B&#x27;%20leerlingen%2C%20&#x27;%2Bcols.length%2B&#x27;%20evaluatiekolom(men).%20Kies%20de%20kolom%3A&#x27;%3B%0A%20%20cols.forEach(function(c)%7Bvar%20o%3Ddocument.createElement(&#x27;option&#x27;)%3Bo.value%3Dc.id%3Bo.textContent%3Dc.label%3Bsel.appendChild(o)%3B%7D)%3B%0A%20%20return%20%7Bd%3Ad%2Ccols%3Acols%2Cpups%3Apups%7D%3B%0A%7D%0Arefresh()%3B%0A%0Afunction%20plan()%7B%0A%20%20var%20ctx%3Drefresh()%3B%0A%20%20if(!ctx)return%20null%3B%0A%20%20var%20col%3Dctx.cols.filter(function(c)%7Breturn%20c.id%3D%3D%3Dsel.value%3B%7D)%5B0%5D%7C%7Cctx.cols%5B0%5D%3B%0A%20%20if(!col)%7Bout.textContent%3D&#x27;Geen%20evaluatiekolom%20gevonden.&#x27;%3Breturn%20null%3B%7D%0A%20%20var%20rows%3Dparse(ta.value)%3B%0A%20%20if(!rows.length)%7Bout.textContent%3D&#x27;Plak%20eerst%20je%20tabel%20in%20het%20tekstvak.&#x27;%3Breturn%20null%3B%7D%0A%20%20var%20P%3D%7Bctx%3Actx%2Ccol%3Acol%2Ctodo%3A%5B%5D%2CnotFound%3A%5B%5D%2Cambiguous%3A%5B%5D%2CnoScore%3A%5B%5D%2CtooHigh%3A%5B%5D%2Cfuzzy%3A%5B%5D%2Cused%3A%7B%7D%2CdupInList%3A%5B%5D%7D%3B%0A%20%20rows.forEach(function(r)%7B%0A%20%20%20%20if(!r.score)%7BP.noScore.push(r.name)%3Breturn%3B%7D%0A%20%20%20%20if(!isNum(r.score)%26%26r.score.length%3E4)%7BP.noScore.push(r.name%2B&#x27;%20(ongeldig%20punt%3A%20&#x27;%2Br.score%2B&#x27;)&#x27;)%3Breturn%3B%7D%0A%20%20%20%20var%20m%3Dmatch(ctx.pups%2Cr.name)%3B%0A%20%20%20%20if(m.status%3D%3D%3D&#x27;niet&#x27;%7C%7Cm.status%3D%3D%3D&#x27;leeg&#x27;)%7BP.notFound.push(r.name)%3Breturn%3B%7D%0A%20%20%20%20if(m.status%3D%3D%3D&#x27;dubbel&#x27;)%7BP.ambiguous.push(r.name%2B&#x27;%20%5Cu2192%20&#x27;%2Bm.list.map(function(p)%7Breturn%20p.label%3B%7D).join(&#x27;%20%2F%20&#x27;))%3Breturn%3B%7D%0A%20%20%20%20if(P.used%5Bm.p.row%5D)%7BP.dupInList.push(r.name)%3Breturn%3B%7D%0A%20%20%20%20if(isNum(r.score)%26%26!isNaN(col.max)%26%26toNum(r.score)%3Ecol.max)%7BP.tooHigh.push(r.name%2B&#x27;%20(&#x27;%2Br.score%2B&#x27;%20%3E%20max%20&#x27;%2Bcol.max%2B&#x27;)&#x27;)%3Breturn%3B%7D%0A%20%20%20%20P.used%5Bm.p.row%5D%3D1%3B%0A%20%20%20%20if(m.fuzzy)P.fuzzy.push(r.name%2B&#x27;%20%5Cu2192%20&#x27;%2Bm.p.label)%3B%0A%20%20%20%20P.todo.push(%7Bname%3Ar.name%2Cp%3Am.p%2Cval%3AisNum(r.score)%3Fr.score.replace(&#x27;.&#x27;%2C&#x27;%2C&#x27;)%3Ar.score%7D)%3B%0A%20%20%7D)%3B%0A%20%20P.missing%3Dctx.pups.filter(function(p)%7Breturn%20!P.used%5Bp.row%5D%3B%7D).map(function(p)%7Breturn%20p.label%3B%7D)%3B%0A%20%20return%20P%3B%0A%7D%0Afunction%20list(title%2Carr)%7Breturn%20arr.length%3F(&#x27;%5Cn&#x27;%2Btitle%2B&#x27;%20(&#x27;%2Barr.length%2B&#x27;)%3A%5Cn%20%20&#x27;%2Barr.join(&#x27;%5Cn%20%20&#x27;)%2B&#x27;%5Cn&#x27;)%3A&#x27;&#x27;%3B%7D%0Afunction%20report(P%2Cres)%7B%0A%20%20var%20t%3D&#x27;&#x27;%3B%0A%20%20if(res)%7B%0A%20%20%20%20t%2B%3D&#x27;Ingevoerd%20en%20bevestigd%3A%20&#x27;%2Bres.ok.length%2B&#x27;%20van%20&#x27;%2BP.todo.length%2B&#x27;%5Cn&#x27;%3B%0A%20%20%20%20t%2B%3Dlist(&#x27;NIET%20bevestigd%20(controleer%20manueel)&#x27;%2Cres.fail)%3B%0A%20%20%7Delse%7B%0A%20%20%20%20t%2B%3D&#x27;Klaar%20om%20in%20te%20voeren%3A%20&#x27;%2BP.todo.length%2B&#x27;%20leerling(en)%5Cn&#x27;%3B%0A%20%20%7D%0A%20%20t%2B%3Dlist(&#x27;NIET%20GEVONDEN%20in%20puntenboek&#x27;%2CP.notFound)%3B%0A%20%20t%2B%3Dlist(&#x27;Onduidelijk%20(meerdere%20treffers)&#x27;%2CP.ambiguous)%3B%0A%20%20t%2B%3Dlist(&#x27;Dubbel%20in%20je%20lijst%20(overgeslagen)&#x27;%2CP.dupInList)%3B%0A%20%20t%2B%3Dlist(&#x27;Zonder%20(geldig)%20punt&#x27;%2CP.noScore)%3B%0A%20%20t%2B%3Dlist(&#x27;Hoger%20dan%20maximum%20(overgeslagen)&#x27;%2CP.tooHigh)%3B%0A%20%20t%2B%3Dlist(&#x27;Bijna-match%20(controleer)&#x27;%2CP.fuzzy)%3B%0A%20%20t%2B%3Dlist(&#x27;Leerlingen%20in%20puntenboek%20die%20niet%20in%20je%20lijst%20staan&#x27;%2CP.missing)%3B%0A%20%20out.textContent%3Dt%3B%0A%7D%0Ab1.onclick%3Dfunction()%7Bvar%20P%3Dplan()%3Bif(P)report(P%2Cnull)%3B%7D%3B%0Ab2.onclick%3Dasync%20function()%7B%0A%20%20var%20P%3Dplan()%3B%0A%20%20if(!P)return%3B%0A%20%20b1.disabled%3Db2.disabled%3Dtrue%3B%0A%20%20var%20res%3D%7Bok%3A%5B%5D%2Cfail%3A%5B%5D%7D%3B%0A%20%20for(var%20i%3D0%3Bi%3CP.todo.length%3Bi%2B%2B)%7B%0A%20%20%20%20var%20t%3DP.todo%5Bi%5D%3B%0A%20%20%20%20out.textContent%3D&#x27;Bezig%3A%20&#x27;%2B(i%2B1)%2B&#x27;%20%2F%20&#x27;%2BP.todo.length%2B&#x27;%20%5Cu2013%20&#x27;%2Bt.name%3B%0A%20%20%20%20var%20r%3B%0A%20%20%20%20try%7Br%3Dawait%20enter(P.ctx.d%2CP.col.id%2Ct.p.row%2Ct.val)%3B%7Dcatch(e)%7Br%3D%7Bok%3Afalse%2Cwhy%3AString(e)%7D%3B%7D%0A%20%20%20%20if(r.ok)res.ok.push(t.name)%3B%0A%20%20%20%20else%20res.fail.push(t.name%2B&#x27;%20(wilde%20&#x27;%2Bt.val%2B&#x27;%2C%20cel%20toont%20&#x27;%2B(r.after%3D%3D%3Dundefined%3F&#x27;%3F&#x27;%3A&#x27;%22&#x27;%2Br.after%2B&#x27;%22&#x27;)%2B(r.why%3F&#x27;%2C%20&#x27;%2Br.why%3A&#x27;&#x27;)%2B&#x27;)&#x27;)%3B%0A%20%20%20%20if(!r.ok%26%26i%3D%3D%3D0%26%26res.fail.length%3D%3D%3D1%26%26P.todo.length%3E1)%7B%0A%20%20%20%20%20%20out.textContent%3D&#x27;De%20eerste%20invoer%20werd%20niet%20bevestigd%2C%20ik%20stop%20hier.%20Controleer%20de%20cel%20van%20&#x27;%2Bt.name%2B&#x27;%20(cel%20toont%20%22&#x27;%2B(r.after%3D%3D%3Dundefined%3F&#x27;%3F&#x27;%3Ar.after)%2B&#x27;%22).&#x27;%3B%0A%20%20%20%20%20%20b1.disabled%3Db2.disabled%3Dfalse%3B%0A%20%20%20%20%20%20return%3B%0A%20%20%20%20%7D%0A%20%20%7D%0A%20%20b1.disabled%3Db2.disabled%3Dfalse%3B%0A%20%20report(P%2Cres)%3B%0A%7D%3B%0A%7D)()%3B%0A">Punten invoeren</a></p>
+<h3>Gebruiken</h3>
+<ol>
+<li>Open in Smartschool het puntenboek (klas + vak) waarin de punten moeten komen.</li>
+<li>Klik op de bladwijzer <b>Punten invoeren</b>: rechtsboven verschijnt een venster.</li>
+<li>Kies de evaluatiekolom, plak je Excel-tabel (naam + punten) in het tekstvak.</li>
+<li>Klik <b>1. Controleer</b>: toont wie gevonden wordt en wie niet, zonder iets in te vullen.</li>
+<li>Klik <b>2. Voer punten in</b>. Daarna krijg je een rapport met niet-gevonden leerlingen en cellen die niet bevestigd zijn.</li>
+</ol>
+<p>Namen mogen in elke volgorde staan (<code>Emma Peeters</code> of <code>Peeters, Emma</code>), hoofdletters en accenten maken niet uit.</p>
+<h3>Werkt de bladwijzer niet?</h3>
+<p>Open het puntenboek, druk F12, kies <i>Console</i>, typ <code>allow pasting</code> + Enter, plak onderstaande code en druk Enter.</p>
+<textarea readonly onclick="this.select()">(function(){
+var OLD=document.getElementById(&#x27;punten-tool&#x27;);
+if(OLD){OLD.remove();return;}
+var frame=document.getElementById(&#x27;skore_gb_frame&#x27;);
+function gdoc(){
+  try{
+    if(frame&amp;&amp;frame.contentDocument&amp;&amp;frame.contentDocument.querySelector(&#x27;.pupil_space&#x27;))return frame.contentDocument;
+  }catch(e){}
+  if(document.querySelector(&#x27;.pupil_space&#x27;))return document;
+  return null;
+}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function norm(s){
+  return String(s).normalize(&#x27;NFD&#x27;).replace(/[\u0300-\u036f]/g,&#x27;&#x27;).toLowerCase().replace(/[^a-z0-9]+/g,&#x27; &#x27;).trim().split(&#x27; &#x27;).filter(Boolean).sort();
+}
+function getPupils(d){
+  var out=[],seen={};
+  d.querySelectorAll(&#x27;.pupil_space .cell[row^=&quot;pupil_&quot;]&#x27;).forEach(function(c){
+    var r=c.getAttribute(&#x27;row&#x27;);
+    if(seen[r])return;
+    seen[r]=1;
+    var sp=c.querySelector(&#x27;span[alternate]&#x27;)||c.querySelector(&#x27;span&#x27;);
+    var t=(sp?sp.textContent:c.textContent).replace(/^\s*\d+\.\s*/,&#x27;&#x27;).trim();
+    out.push({row:r,label:t,tokens:norm(t)});
+  });
+  return out;
+}
+function getCols(d){
+  var res=[],seen={};
+  d.querySelectorAll(&#x27;.maxtable_container .cell[col]&#x27;).forEach(function(c){
+    var id=c.getAttribute(&#x27;col&#x27;);
+    if(!id||id===&#x27;0&#x27;||seen[id])return;
+    seen[id]=1;
+    var l=c.querySelector(&#x27;.gradebook_colid&#x27;);
+    var m=c.querySelector(&#x27;.gradebook_max input&#x27;);
+    var mx=m?parseFloat(String(m.value).replace(&#x27;,&#x27;,&#x27;.&#x27;)):NaN;
+    res.push({id:id,max:mx,label:&#x27;Kolom &#x27;+(l?l.textContent.trim():&#x27;?&#x27;)+(m&amp;&amp;m.value?&#x27; (max &#x27;+m.value+&#x27;)&#x27;:&#x27;&#x27;)});
+  });
+  return res;
+}
+function match(pupils,name){
+  var t=norm(name);
+  if(!t.length)return {status:&#x27;leeg&#x27;};
+  var key=t.join(&#x27; &#x27;);
+  var ex=pupils.filter(function(p){return p.tokens.join(&#x27; &#x27;)===key;});
+  if(ex.length===1)return {status:&#x27;ok&#x27;,p:ex[0]};
+  if(ex.length&gt;1)return {status:&#x27;dubbel&#x27;,list:ex};
+  var sub=pupils.filter(function(p){
+    var a=p.tokens,b=t;
+    var small=a.length&lt;=b.length?a:b,big=a.length&lt;=b.length?b:a;
+    return small.length&gt;=2&amp;&amp;small.every(function(x){return big.indexOf(x)&gt;=0;});
+  });
+  if(sub.length===1)return {status:&#x27;ok&#x27;,p:sub[0],fuzzy:true};
+  if(sub.length&gt;1)return {status:&#x27;dubbel&#x27;,list:sub};
+  return {status:&#x27;niet&#x27;};
+}
+function parse(text){
+  var rows=[];
+  text.split(/\r?\n/).forEach(function(line,i){
+    if(!line.trim())return;
+    var parts=line.split(&#x27;\t&#x27;);
+    if(parts.length&lt;2)parts=line.split(&#x27;;&#x27;);
+    if(parts.length&lt;2){
+      var m=line.trim().match(/^(.*\S)\s+(\S+)$/);
+      parts=m?[m[1],m[2]]:[line,&#x27;&#x27;];
+    }
+    var name=parts[0].replace(/^&quot;|&quot;$/g,&#x27;&#x27;).trim();
+    var score=(parts[1]||&#x27;&#x27;).replace(/^&quot;|&quot;$/g,&#x27;&#x27;).trim();
+    if(rows.length===0&amp;&amp;/^(naam|leerling|student|name)\b/i.test(name)&amp;&amp;!/^-?\d+([.,]\d+)?$/.test(score))return;
+    rows.push({name:name,score:score});
+  });
+  return rows;
+}
+function isNum(s){return /^-?\d+([.,]\d+)?$/.test(s);}
+function toNum(s){return parseFloat(String(s).replace(&#x27;,&#x27;,&#x27;.&#x27;));}
+function getCell(d,col,row){
+  return d.querySelector(&#x27;.divtable .cell[col=&quot;&#x27;+col+&#x27;&quot;][row=&quot;&#x27;+row+&#x27;&quot;]&#x27;);
+}
+function readCell(cell){
+  if(!cell)return null;
+  var g=cell.querySelector(&#x27;.gbc&#x27;);
+  if(!g)return &#x27;&#x27;;
+  var raw=g.getAttribute(&#x27;raw&#x27;);
+  return (raw!==null&amp;&amp;raw!==undefined)?raw:g.textContent.trim();
+}
+function same(a,b){
+  if(a===null||b===null)return false;
+  a=String(a).trim();b=String(b).trim();
+  if(isNum(a)&amp;&amp;isNum(b))return toNum(a)===toNum(b);
+  return a.toLowerCase()===b.toLowerCase();
+}
+function kev(win,el,type,k,code){
+  var e=new win.KeyboardEvent(type,{key:k,code:k===&#x27;Enter&#x27;?&#x27;Enter&#x27;:&#x27;&#x27;,bubbles:true,cancelable:true});
+  [&#x27;keyCode&#x27;,&#x27;which&#x27;,&#x27;charCode&#x27;].forEach(function(p){
+    try{Object.defineProperty(e,p,{get:function(){return code;}});}catch(x){}
+  });
+  el.dispatchEvent(e);
+}
+function findEditor(d,cell){
+  var i=cell?cell.querySelector(&#x27;input[type=text]:not([readonly]),input:not([type]):not([readonly]),textarea:not([readonly])&#x27;):null;
+  if(i)return i;
+  var a=d.activeElement;
+  if(a&amp;&amp;(a.tagName===&#x27;INPUT&#x27;||a.tagName===&#x27;TEXTAREA&#x27;)&amp;&amp;!a.readOnly&amp;&amp;!a.closest(&#x27;.maxtable_container&#x27;))return a;
+  var all=d.querySelectorAll(&#x27;.gb_grids input[type=text]:not([readonly]),.gb_grids textarea:not([readonly])&#x27;);
+  for(var k=0;k&lt;all.length;k++){if(!all[k].closest(&#x27;.maxtable_container&#x27;))return all[k];}
+  return null;
+}
+async function enter(d,col,row,val){
+  var win=d.defaultView;
+  var cell=getCell(d,col,row);
+  if(!cell)return {ok:false,why:&#x27;cel niet gevonden&#x27;};
+  function mouse(el,types){
+    var r=el.getBoundingClientRect();
+    types.forEach(function(t){
+      el.dispatchEvent(new win.MouseEvent(t,{bubbles:true,cancelable:true,view:win,clientX:r.left+r.width/2,clientY:r.top+r.height/2,button:0,detail:(t===&#x27;dblclick&#x27;?2:1)}));
+    });
+  }
+  mouse(cell.querySelector(&#x27;.gbc&#x27;)||cell,[&#x27;mousedown&#x27;,&#x27;mouseup&#x27;,&#x27;click&#x27;]);
+  await sleep(150);
+  var ed=findEditor(d,getCell(d,col,row));
+  if(!ed){
+    mouse(getCell(d,col,row).querySelector(&#x27;.gbc&#x27;)||getCell(d,col,row),[&#x27;dblclick&#x27;]);
+    await sleep(200);
+    ed=findEditor(d,getCell(d,col,row));
+  }
+  var target;
+  if(ed){
+    target=ed;
+    ed.focus();
+    var proto=ed.tagName===&#x27;TEXTAREA&#x27;?win.HTMLTextAreaElement.prototype:win.HTMLInputElement.prototype;
+    var setter=Object.getOwnPropertyDescriptor(proto,&#x27;value&#x27;).set;
+    setter.call(ed,&#x27;&#x27;);
+    setter.call(ed,val);
+    ed.dispatchEvent(new win.Event(&#x27;input&#x27;,{bubbles:true}));
+    var last=val.charAt(val.length-1);
+    kev(win,ed,&#x27;keyup&#x27;,last,last.charCodeAt(0));
+  }else{
+    target=(d.activeElement&amp;&amp;d.activeElement!==d.body)?d.activeElement:(getCell(d,col,row)||d.body);
+    for(var i=0;i&lt;val.length;i++){
+      var ch=val.charAt(i),cc=ch.charCodeAt(0);
+      kev(win,target,&#x27;keydown&#x27;,ch,cc);
+      kev(win,target,&#x27;keypress&#x27;,ch,cc);
+      kev(win,target,&#x27;keyup&#x27;,ch,cc);
+    }
+  }
+  await sleep(60);
+  kev(win,target,&#x27;keydown&#x27;,&#x27;Enter&#x27;,13);
+  kev(win,target,&#x27;keypress&#x27;,&#x27;Enter&#x27;,13);
+  kev(win,target,&#x27;keyup&#x27;,&#x27;Enter&#x27;,13);
+  await sleep(300);
+  var after=readCell(getCell(d,col,row));
+  return {ok:same(after,val),after:after,usedEditor:!!ed};
+}
+
+var css=&#x27;position:fixed;top:10px;right:10px;width:430px;max-height:92vh;overflow:auto;z-index:2147483647;background:#fff;color:#222;border:2px solid #1a73e8;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.35);font:13px/1.4 Arial,sans-serif;padding:12px&#x27;;
+var box=document.createElement(&#x27;div&#x27;);
+box.id=&#x27;punten-tool&#x27;;
+box.style.cssText=css;
+document.body.appendChild(box);
+function el(tag,txt,style){var e=document.createElement(tag);if(txt)e.textContent=txt;if(style)e.style.cssText=style;return e;}
+var head=el(&#x27;div&#x27;,&#x27;Punten invoeren&#x27;,&#x27;font-weight:bold;font-size:15px;margin-bottom:6px&#x27;);
+var closeB=el(&#x27;button&#x27;,&#x27;\u2715&#x27;,&#x27;float:right;cursor:pointer;border:0;background:none;font-size:16px&#x27;);
+closeB.onclick=function(){box.remove();};
+head.insertBefore(closeB,head.firstChild);
+box.appendChild(head);
+var info=el(&#x27;div&#x27;,&#x27;&#x27;,&#x27;margin-bottom:6px&#x27;);
+box.appendChild(info);
+var sel=el(&#x27;select&#x27;,&#x27;&#x27;,&#x27;width:100%;margin-bottom:6px;padding:3px&#x27;);
+box.appendChild(sel);
+var ta=el(&#x27;textarea&#x27;,&#x27;&#x27;,&#x27;width:100%;height:130px;box-sizing:border-box;font:12px monospace&#x27;);
+ta.placeholder=&#x27;Plak hier je Excel-tabel: naam [tab] punten&#x27;;
+box.appendChild(ta);
+var bar=el(&#x27;div&#x27;,&#x27;&#x27;,&#x27;margin:6px 0&#x27;);
+var b1=el(&#x27;button&#x27;,&#x27;1. Controleer (nog niets invullen)&#x27;,&#x27;padding:5px 8px;margin-right:6px;cursor:pointer&#x27;);
+var b2=el(&#x27;button&#x27;,&#x27;2. Voer punten in&#x27;,&#x27;padding:5px 8px;cursor:pointer;background:#1a73e8;color:#fff;border:0;border-radius:3px&#x27;);
+bar.appendChild(b1);bar.appendChild(b2);box.appendChild(bar);
+var out=el(&#x27;div&#x27;,&#x27;&#x27;,&#x27;white-space:pre-wrap;font:12px monospace;border-top:1px solid #ccc;padding-top:6px&#x27;);
+box.appendChild(out);
+
+function refresh(){
+  var d=gdoc();
+  sel.innerHTML=&#x27;&#x27;;
+  if(!d){
+    info.textContent=&#x27;Geen puntenboek gevonden. Open eerst een puntenboek (klas + vak) en klik dan opnieuw op de bladwijzer.&#x27;;
+    return null;
+  }
+  var cols=getCols(d),pups=getPupils(d);
+  info.textContent=&#x27;Puntenboek gevonden: &#x27;+pups.length+&#x27; leerlingen, &#x27;+cols.length+&#x27; evaluatiekolom(men). Kies de kolom:&#x27;;
+  cols.forEach(function(c){var o=document.createElement(&#x27;option&#x27;);o.value=c.id;o.textContent=c.label;sel.appendChild(o);});
+  return {d:d,cols:cols,pups:pups};
+}
+refresh();
+
+function plan(){
+  var ctx=refresh();
+  if(!ctx)return null;
+  var col=ctx.cols.filter(function(c){return c.id===sel.value;})[0]||ctx.cols[0];
+  if(!col){out.textContent=&#x27;Geen evaluatiekolom gevonden.&#x27;;return null;}
+  var rows=parse(ta.value);
+  if(!rows.length){out.textContent=&#x27;Plak eerst je tabel in het tekstvak.&#x27;;return null;}
+  var P={ctx:ctx,col:col,todo:[],notFound:[],ambiguous:[],noScore:[],tooHigh:[],fuzzy:[],used:{},dupInList:[]};
+  rows.forEach(function(r){
+    if(!r.score){P.noScore.push(r.name);return;}
+    if(!isNum(r.score)&amp;&amp;r.score.length&gt;4){P.noScore.push(r.name+&#x27; (ongeldig punt: &#x27;+r.score+&#x27;)&#x27;);return;}
+    var m=match(ctx.pups,r.name);
+    if(m.status===&#x27;niet&#x27;||m.status===&#x27;leeg&#x27;){P.notFound.push(r.name);return;}
+    if(m.status===&#x27;dubbel&#x27;){P.ambiguous.push(r.name+&#x27; \u2192 &#x27;+m.list.map(function(p){return p.label;}).join(&#x27; / &#x27;));return;}
+    if(P.used[m.p.row]){P.dupInList.push(r.name);return;}
+    if(isNum(r.score)&amp;&amp;!isNaN(col.max)&amp;&amp;toNum(r.score)&gt;col.max){P.tooHigh.push(r.name+&#x27; (&#x27;+r.score+&#x27; &gt; max &#x27;+col.max+&#x27;)&#x27;);return;}
+    P.used[m.p.row]=1;
+    if(m.fuzzy)P.fuzzy.push(r.name+&#x27; \u2192 &#x27;+m.p.label);
+    P.todo.push({name:r.name,p:m.p,val:isNum(r.score)?r.score.replace(&#x27;.&#x27;,&#x27;,&#x27;):r.score});
+  });
+  P.missing=ctx.pups.filter(function(p){return !P.used[p.row];}).map(function(p){return p.label;});
+  return P;
+}
+function list(title,arr){return arr.length?(&#x27;\n&#x27;+title+&#x27; (&#x27;+arr.length+&#x27;):\n  &#x27;+arr.join(&#x27;\n  &#x27;)+&#x27;\n&#x27;):&#x27;&#x27;;}
+function report(P,res){
+  var t=&#x27;&#x27;;
+  if(res){
+    t+=&#x27;Ingevoerd en bevestigd: &#x27;+res.ok.length+&#x27; van &#x27;+P.todo.length+&#x27;\n&#x27;;
+    t+=list(&#x27;NIET bevestigd (controleer manueel)&#x27;,res.fail);
+  }else{
+    t+=&#x27;Klaar om in te voeren: &#x27;+P.todo.length+&#x27; leerling(en)\n&#x27;;
+  }
+  t+=list(&#x27;NIET GEVONDEN in puntenboek&#x27;,P.notFound);
+  t+=list(&#x27;Onduidelijk (meerdere treffers)&#x27;,P.ambiguous);
+  t+=list(&#x27;Dubbel in je lijst (overgeslagen)&#x27;,P.dupInList);
+  t+=list(&#x27;Zonder (geldig) punt&#x27;,P.noScore);
+  t+=list(&#x27;Hoger dan maximum (overgeslagen)&#x27;,P.tooHigh);
+  t+=list(&#x27;Bijna-match (controleer)&#x27;,P.fuzzy);
+  t+=list(&#x27;Leerlingen in puntenboek die niet in je lijst staan&#x27;,P.missing);
+  out.textContent=t;
+}
+b1.onclick=function(){var P=plan();if(P)report(P,null);};
+b2.onclick=async function(){
+  var P=plan();
+  if(!P)return;
+  b1.disabled=b2.disabled=true;
+  var res={ok:[],fail:[]};
+  for(var i=0;i&lt;P.todo.length;i++){
+    var t=P.todo[i];
+    out.textContent=&#x27;Bezig: &#x27;+(i+1)+&#x27; / &#x27;+P.todo.length+&#x27; \u2013 &#x27;+t.name;
+    var r;
+    try{r=await enter(P.ctx.d,P.col.id,t.p.row,t.val);}catch(e){r={ok:false,why:String(e)};}
+    if(r.ok)res.ok.push(t.name);
+    else res.fail.push(t.name+&#x27; (wilde &#x27;+t.val+&#x27;, cel toont &#x27;+(r.after===undefined?&#x27;?&#x27;:&#x27;&quot;&#x27;+r.after+&#x27;&quot;&#x27;)+(r.why?&#x27;, &#x27;+r.why:&#x27;&#x27;)+&#x27;)&#x27;);
+    if(!r.ok&amp;&amp;i===0&amp;&amp;res.fail.length===1&amp;&amp;P.todo.length&gt;1){
+      out.textContent=&#x27;De eerste invoer werd niet bevestigd, ik stop hier. Controleer de cel van &#x27;+t.name+&#x27; (cel toont &quot;&#x27;+(r.after===undefined?&#x27;?&#x27;:r.after)+&#x27;&quot;).&#x27;;
+      b1.disabled=b2.disabled=false;
+      return;
+    }
+  }
+  b1.disabled=b2.disabled=false;
+  report(P,res);
+};
+})();
+</textarea>
+</body></html>
