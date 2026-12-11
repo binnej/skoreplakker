@@ -4,6 +4,8 @@ Een bladwijzer (bookmarklet) waarmee je punten uit Excel in één keer in het Sm
 
 Je kopieert twee kolommen uit Excel (naam en punten), plakt ze in een venster bovenaan het puntenboek en klikt op een knop. De tool zoekt elke leerling op, vult het punt in en maakt een rapport met wie niet gevonden werd.
 
+LET OP! Deze tool is nog niet uitgebreid getest. Hij werkt in firefox op mijn machine. Kijk de resultaten altijd kritisch na. 
+
 ## Voordelen
 
 - **Tijdwinst**: een volledige klas invoeren duurt seconden in plaats van minuten.
